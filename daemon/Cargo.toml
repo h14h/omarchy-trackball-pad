@@ -1,0 +1,23 @@
+[package]
+name = "trackball-pad"
+version = "0.1.0"
+edition = "2021"
+description = "Steam Controller-style trackball mode daemon for Linux multitouch touchpads"
+
+[lib]
+name = "trackball_pad"
+path = "src/lib.rs"
+
+[[bin]]
+name = "trackball-pad"
+path = "src/main.rs"
+
+[[bin]]
+name = "eval-feel"
+path = "src/bin/eval_feel.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

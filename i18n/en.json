@@ -1,0 +1,19 @@
+{
+  "title": "Trackball Mode",
+  "tooltip.on": "Trackball Mode: ON (%1 friction) — click for controls, right-click to toggle",
+  "tooltip.off": "Trackball Mode: OFF — click for controls, right-click to toggle",
+  "tooltip.offline": "Trackball Mode daemon not running — click for setup",
+  "toggle.label": "Trackball Mode",
+  "toggle.desc.on": "Active — flick to spin, touch to catch",
+  "toggle.desc.off": "Standby — normal touchpad behavior",
+  "section.friction": "Friction",
+  "preset.low": "Low",
+  "preset.medium": "Medium",
+  "preset.high": "High",
+  "section.sensitivity": "Sensitivity",
+  "sensitivity.unit": "%1 cnt/mm",
+  "device.ready": "%1 (%2 × %3 mm)",
+  "device.unknown": "Multitouch touchpad",
+  "setup.missing": "Daemon not running. Run install.sh in the plugin folder to build the daemon and set touchpad permissions.",
+  "hint.footer": "Right-click icon or press your keybind to toggle."
+}

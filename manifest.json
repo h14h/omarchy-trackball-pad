@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "h14h.trackball-pad",
+  "name": "Trackball Mode",
+  "version": "0.1.0",
+  "author": "h14h",
+  "license": "MIT",
+  "repository": "https://github.com/h14h/omarchy-trackball-pad",
+  "description": "Steam Controller-style inertial trackball mode for laptop touchpads on Hyprland. Toggle from the bar or a keybind, with live friction presets and sensitivity tuning.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Trackball Mode",
+    "description": "Toggle inertial trackball camera mode for your laptop touchpad and tune friction or sensitivity live.",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
