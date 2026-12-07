@@ -695,6 +695,10 @@ fn main() {
             send_control(&format!("set-sensitivity {arg}")).map(|r| print!("{r}"))
         }
         "probe" => run_probe(),
+        "version" | "--version" | "-V" => {
+            println!("trackball-pad {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
         "write-default-config" => {
             let cfg = Config::default();
             save_config_file(&cfg);
