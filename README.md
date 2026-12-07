@@ -1,20 +1,36 @@
 # Trackball Mode for Omarchy (`h14h.trackball-pad`)
 
+<p align="center">
+  <img src="preview.png" alt="Trackball Mode for Omarchy — bar widget, quick-tuning popup, touchpad ergonomics, and 120 Hz physics curve" width="960">
+</p>
+
 Steam Controller–style inertial trackball mode for Linux laptop touchpads on [Omarchy](https://omarchy.org/) (Hyprland).
 
-Play 3D/FPS/third-person games without a mouse or controller: flick your touchpad to spin the camera smoothly with viscous + Coulomb friction, touch down anywhere in the main area to catch/brake instantaneously, and rest your thumb along the bottom strip to click/hold fire while aiming and flicking with your index finger.
+Play 3D, FPS, and third-person games without a mouse or controller: flick your touchpad to spin the camera smoothly with viscous + Coulomb friction, touch down anywhere in the main surface to catch and brake instantaneously, and rest your thumb along the bottom strip to click or hold fire while aiming and flicking with your index finger.
 
 ## Features
 
-- **Bar widget + quick-tuning popup**: live ON/OFF indicator in the Omarchy bar, right-click to toggle, left-click for friction presets (**Low** / **Medium** / **High**) and a live sensitivity slider (`8–40 cnt/mm`).
-- **480 Hz physics loop**: zero-dependency Rust `evdev` → `uinput` daemon (0% CPU when idle or not spinning; ~250 KB RAM).
-- **No WASD lockout**: grabs the touchpad at `evdev` and emits virtual mouse events, bypassing `libinput` disable-while-typing while active.
+- **Bar indicator & quick-tuning popup**: live ON/OFF status in the Omarchy bar via inotify (zero polling timers). Right-click to toggle immediately; left-click for **Low / Medium / High** friction presets and a live **Sensitivity** slider (`8–40 cnt/mm`).
+- **480 Hz physics daemon**: zero-dependency Rust `evdev` → `uinput` daemon (~250 KB RAM, 0% CPU when idle or not spinning).
+- **Zero WASD lockout**: grabs the touchpad at `evdev` and emits standard virtual mouse events, bypassing `libinput` disable-while-typing while Trackball Mode is active.
 - **Ergonomics built for real hands**:
-  - **Bottom 20% thumb anchor strip**: rest or hold-click with your thumb without blocking index aim, flicks, or causing ghost scrolls.
-  - **Lift-off & stop filtering**: smoothstep launch ramp (`75–170 mm/s`), 2-segment braking detection, and 1-frame peel-off spike trimming prevent accidental ghost flicks when stopping to aim.
-  - **Edge palm guards**: 5 mm left/right palm guards with fast inward-swipe recovery so full-width flicks aren't clipped.
-  - **Deferred grab/ungrab & `SYN_DROPPED` resync**: never leaves `libinput` with stuck buttons or ghost touches when toggling.
-- **Brief OSD feedback**: uses `omarchy-osd` (falling back to `notify-send`) on every toggle.
+  - **Bottom 20% thumb anchor strip**: rest, roll, or hold-click with your thumb without hijacking index aim, blocking flick launches, or triggering ghost scrolls.
+  - **Smoothstep launch ramp & stop detection**: smooth `75 → 170 mm/s` ramp, 2-segment braking detection, and 1-frame capacitive peel-off spike trimming eliminate ghost flicks when stopping to aim.
+  - **5 mm edge palm guards**: block accidental WASD palm brushes while recovering fast deliberate edge-to-edge swipes with `< 0.1 mm` loss.
+  - **Safe toggling & `SYN_DROPPED` resync**: deferred `EVIOCGRAB` / ungrab waits for fingers to lift so `libinput` never inherits ghost touches or stuck buttons.
+- **Brief OSD feedback**: triggers native `omarchy-osd` (falling back to `notify-send`) on every toggle.
+
+## Physics & Feel Telemetry
+
+<p align="center">
+  <img src="assets/physics-and-ergonomics.png" alt="120 Hz inertial spin & catch telemetry and smoothstep launch ramp" width="960">
+</p>
+
+## Dependencies
+
+- **Build**: Rust toolchain (`cargo` — zero external crates downloaded; install with `omarchy pkg add rust`)
+- **Runtime**: Linux `evdev` + `uinput`, `systemd --user`, `udev` (for touchpad-only `uaccess` permissions), and `omarchy-osd` (or `notify-send`)
+- **Optional**: `pw-cat` (PipeWire) if you opt in to `audio_haptic_ticks = true`
 
 ## Install
 
@@ -34,7 +50,7 @@ Play 3D/FPS/third-person games without a mouse or controller: flick your touchpa
    ```lua
    o.rebind("ALT + SPACE", "Toggle trackball mode", os.getenv("HOME") .. "/.local/bin/trackball-pad toggle")
    ```
-5. Optional — ensure 1:1 flat mouse acceleration for the virtual mouse in `~/.config/hypr/input.lua`:
+5. Optional — pin 1:1 flat mouse acceleration for the virtual mouse in `~/.config/hypr/input.lua`:
    ```lua
    hl.device({ name = "trackball-pad-virtual-mouse", accel_profile = "flat", sensitivity = 0 })
    ```
@@ -45,7 +61,7 @@ All physics and ergonomic parameters live in `~/.config/trackball-pad/config.tom
 
 ## Headless Testing
 
-You can run the unit tests and 22-scenario adversarial physics/feel suite without grabbing your live touchpad:
+Run the unit tests and 22-scenario adversarial physics/feel suite without grabbing your live touchpad:
 
 ```bash
 cd ~/.config/omarchy/plugins/h14h.trackball-pad/daemon
@@ -59,3 +75,7 @@ cargo run --bin eval-feel
 ~/.config/omarchy/plugins/h14h.trackball-pad/uninstall.sh
 omarchy plugin remove h14h.trackball-pad
 ```
+
+## License
+
+[MIT](LICENSE)
