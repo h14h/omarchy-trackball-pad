@@ -132,9 +132,44 @@ restore_user_file() {
   return 1
 }
 
+ensure_service_disabled() {
+  systemctl --user disable trackball-pad.service 2>/dev/null || true
+  local state
+  state="$(systemctl --user is-enabled trackball-pad.service 2>/dev/null || true)"
+  case "$state" in
+    disabled|static|indirect|masked|not-found)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+ensure_service_stopped() {
+  systemctl --user stop trackball-pad.service 2>/dev/null || true
+  local state
+  state="$(systemctl --user is-active trackball-pad.service 2>/dev/null || true)"
+  case "$state" in
+    inactive|failed|dead|unknown)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
 rollback_install() {
   echo "Warning: Installation failed after live edits began; rolling back..." >&2
   ROLLBACK_FAILED=0
+
+  # On a fresh install where systemd was touched, stop and disable BEFORE removing the unit file
+  # so systemd can cleanly remove .wants/ symlinks and stop the unit.
+  if [[ "$HAD_PREV_SERVICE" -eq 0 && "$TOUCHED_SYSTEMD" -eq 1 ]]; then
+    ensure_service_stopped || ROLLBACK_FAILED=1
+    ensure_service_disabled || ROLLBACK_FAILED=1
+  fi
 
   if [[ "$PUBLISHED_MANIFEST" -eq 1 ]]; then
     if [[ "$HAD_PREV_MANIFEST" -eq 1 ]]; then
@@ -187,15 +222,17 @@ rollback_install() {
       if [[ "$PREV_SERVICE_ENABLED" -eq 1 ]]; then
         systemctl --user enable trackball-pad.service || ROLLBACK_FAILED=1
       else
-        systemctl --user disable trackball-pad.service 2>/dev/null || true
+        ensure_service_disabled || ROLLBACK_FAILED=1
       fi
       if [[ "$PREV_SERVICE_ACTIVE" -eq 1 ]]; then
         systemctl --user restart trackball-pad.service || ROLLBACK_FAILED=1
       else
-        systemctl --user stop trackball-pad.service 2>/dev/null || true
+        ensure_service_stopped || ROLLBACK_FAILED=1
       fi
-    else
-      systemctl --user disable --now trackball-pad.service 2>/dev/null || true
+    elif [[ "$TOUCHED_SYSTEMD" -eq 1 ]]; then
+      # Confirm unit remains stopped and disabled after daemon-reload
+      ensure_service_stopped || ROLLBACK_FAILED=1
+      ensure_service_disabled || ROLLBACK_FAILED=1
     fi
   fi
 
